@@ -1,5 +1,5 @@
 """The models everything else has to beat."""
-from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -46,3 +46,9 @@ def logistic():
 @model("gradient-boosting")
 def gradient_boosting():
     return SklearnModel(HistGradientBoostingClassifier(max_depth=3, learning_rate=0.05, random_state=0))
+
+
+@model("random-forest")
+def random_forest():
+    # Defaults grow trees down to single loans and overfit. The leaf size was chosen on the training months only.
+    return SklearnModel(RandomForestClassifier(n_estimators=300, min_samples_leaf=100, random_state=0))
