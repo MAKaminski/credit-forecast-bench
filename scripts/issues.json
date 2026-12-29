@@ -1,0 +1,130 @@
+[
+  {
+    "title": "Add a random forest model",
+    "labels": [
+      "good first issue",
+      "model"
+    ],
+    "body": "Random forests are a standard comparison in credit scoring research and we don't have one.\n\n**Do**\n- Add `random-forest` in `src/cfbench/models/baselines.py` using `SklearnModel`\n- Fix `random_state`\n- Keep a full run under 60 seconds\n\n**Done when**\n- `pytest -q` passes and the PR shows the new leaderboard table"
+  },
+  {
+    "title": "Add a decision tree a person can read",
+    "labels": [
+      "good first issue",
+      "model"
+    ],
+    "body": "Many lenders still run on a small tree they can print and explain.\n\n**Do**\n- Add `small-tree` with depth 4 or less\n- Set a minimum leaf size so no leaf rests on a few loans\n\n**Done when**\n- `pytest -q` passes and the PR shows the new leaderboard table"
+  },
+  {
+    "title": "Add an always-approve-at-random model",
+    "labels": [
+      "good first issue",
+      "model"
+    ],
+    "body": "A floor makes every other number easier to read.\n\n**Do**\n- Add `random` that ignores the features and returns seeded random probabilities\n- Return the same numbers on every run\n\n**Done when**\n- AUC lands near 0.5\n- `pytest -q` passes and the PR shows the new leaderboard table"
+  },
+  {
+    "title": "Add a scorecard model with OptBinning",
+    "labels": [
+      "help wanted",
+      "model"
+    ],
+    "body": "Scorecards are what most credit teams actually ship.\n\n**Do**\n- Add `scorecard` using `optbinning.Scorecard` and `BinningProcess`\n- Make `optbinning` an optional extra and skip the test when it is missing\n\n**Done when**\n- `pytest -q` passes and the PR shows the new leaderboard table\n- The core install still needs only numpy, pandas and scikit-learn"
+  },
+  {
+    "title": "Add XGBoost and LightGBM models",
+    "labels": [
+      "help wanted",
+      "model"
+    ],
+    "body": "These are the two libraries most teams reach for first.\n\n**Do**\n- Add `xgboost` and `lightgbm` as optional extras\n- Use fixed, untuned settings and write them in the docstring\n\n**Done when**\n- `pytest -q` passes and the PR shows the new leaderboard table\n- One PR per library is fine"
+  },
+  {
+    "title": "Add monotone constraints to gradient boosting",
+    "labels": [
+      "help wanted",
+      "model"
+    ],
+    "body": "A higher score should never raise predicted risk. Reviewers ask for this.\n\n**Do**\n- Let a `Dataset` declare the expected direction of each feature\n- Add `gradient-boosting-monotone` that uses it\n- Test that predicted risk never rises as `score` rises\n\n**Done when**\n- `pytest -q` passes and the PR shows the new leaderboard table"
+  },
+  {
+    "title": "Show the bad rate at several approval rates",
+    "labels": [
+      "good first issue",
+      "metric"
+    ],
+    "body": "One approval rate hides where a model wins.\n\n**Do**\n- Let `--approval-rate` repeat, for example 0.2, 0.4 and 0.6\n- Print one table per rate\n\n**Done when**\n- One rate still gives the same output as today\n- A test covers two rates"
+  },
+  {
+    "title": "Add a calibration check",
+    "labels": [
+      "good first issue",
+      "metric"
+    ],
+    "body": "Pricing and reserves need the predicted rate to match the actual rate, not only the ranking.\n\n**Do**\n- Add predicted bad rate next to actual bad rate for approved loans\n- Show the gap in points\n\n**Done when**\n- A test checks the math by hand on a few loans"
+  },
+  {
+    "title": "Discount losses by when they happen",
+    "labels": [
+      "help wanted",
+      "metric"
+    ],
+    "body": "A loan that fails in month 2 costs more than one that fails in month 30.\n\n**Do**\n- Add an optional `months_to_bad` column to `Dataset`\n- Count payments received before the loan failed\n- Discount cash flows at a stated annual rate\n\n**Done when**\n- Datasets without the column score the same as today\n- A hand-worked example is in the tests"
+  },
+  {
+    "title": "Add SBA 7(a) loans",
+    "labels": [
+      "help wanted",
+      "dataset"
+    ],
+    "body": "The SBA publishes loan-level data with approval dates, amounts and charge-offs. That makes it a real test of time splits and dollars.\n\n**Do**\n- Find the current 7(a) FOIA files on data.sba.gov and quote the terms in the docstring\n- Download on first use and check the hash\n- Use only fields known at approval\n- Drop loans too young to have an outcome and say how you chose the cutoff\n\n**Done when**\n- `cfb leaderboard run --dataset sba-7a` works from a clean clone\n- Tests run without the download"
+  },
+  {
+    "title": "Add auto loans from SEC ABS-EE filings",
+    "labels": [
+      "help wanted",
+      "dataset"
+    ],
+    "body": "Public auto loan securities file loan-level data with the SEC every month: score, terms, status and losses.\n\n**Do**\n- Start with one trust\n- Parse the XML into one row per loan with its outcome at 12 months\n- Say how extended or modified loans are counted, because an extension can reset a late loan to current\n\n**Done when**\n- A small hand-made XML sample in the tests covers the parser\n- EDGAR's access rules are followed"
+  },
+  {
+    "title": "Support datasets with no loan dates",
+    "labels": [
+      "help wanted",
+      "dataset"
+    ],
+    "body": "Several well-known public sets, such as German Credit and Taiwan Default, have no usable loan date. They are still useful if the split is labeled clearly.\n\n**Do**\n- Allow `period=None` and use a seeded random split\n- Print `random split` above the table so nobody mixes it up with a time split\n- Then add German Credit from UCI as the first one\n\n**Done when**\n- Tests cover both kinds of split"
+  },
+  {
+    "title": "Drop fraud and operational errors from training",
+    "labels": [
+      "help wanted",
+      "evaluation"
+    ],
+    "body": "A fraud loan is not a credit loss, and a booking error is not either. Training on them teaches the model the wrong thing.\n\n**Do**\n- Add an optional `exclude` column to `Dataset`\n- Drop those rows from training and report how many\n- Keep them in the test set as a separate line\n\n**Done when**\n- A test shows the row counts tie: used + excluded = total"
+  },
+  {
+    "title": "Add a portfolio loss forecast track",
+    "labels": [
+      "help wanted",
+      "evaluation"
+    ],
+    "body": "Picking loans is half the job. The other half is forecasting next quarter's losses on the whole book.\n\n**Do**\n- Propose the design in this issue first: input, horizon and score\n- Start with one baseline: last period's loss rate carried forward\n- Score the error in dollars\n\n**Done when**\n- The design is agreed here before code"
+  },
+  {
+    "title": "Test how results hold up as the economy moves",
+    "labels": [
+      "help wanted",
+      "evaluation"
+    ],
+    "body": "One split gives one answer. Rolling the test window shows whether a model keeps working.\n\n**Do**\n- Add `--rolling` that trains on everything before each test window\n- Report the gain per window, plus the worst one\n\n**Done when**\n- No period is ever in both train and test, and a test proves it"
+  },
+  {
+    "title": "Save each run to a results file",
+    "labels": [
+      "good first issue",
+      "tooling"
+    ],
+    "body": "We need a record to compare runs over time.\n\n**Do**\n- Add `--out results.json` with the rows, package versions, date and seed\n- Refuse to overwrite an existing file unless `--force` is passed\n\n**Done when**\n- A test writes and reads a file in a temp folder"
+  }
+]
