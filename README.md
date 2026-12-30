@@ -49,9 +49,10 @@ A dataset is one function that returns a `Dataset`. Start with a [good first iss
 |---|---|
 | `cfb leaderboard run` | Train, test and rank every model |
 | `cfb leaderboard run --model logistic --approval-rate 0.6` | One model, different approval rate |
+| `cfb leaderboard run --out results.json` | Also save the rows, package versions, date and seed. Add `--force` to replace the file |
 | `cfb models list` / `cfb datasets list` | Show what is registered |
 
-Add `--json` to any of them.
+Add `--json` to any of them to print JSON.
 
 ## Related work
 
