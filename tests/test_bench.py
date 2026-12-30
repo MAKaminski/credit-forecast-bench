@@ -1,7 +1,9 @@
 import json
+from datetime import datetime
 
 import numpy as np
 import pytest
+import sklearn
 
 from cfbench.cli import main
 from cfbench.metrics import approve_lowest_risk, bad_rate, loan_value, value_per_10k
@@ -64,3 +66,26 @@ def test_cli(capsys):
     assert {r["model"] for r in json.loads(capsys.readouterr().out)} == {"logistic", "one-score-cutoff"}
     assert main(["leaderboard", "run", "--dataset", "nope"]) == 1
     assert "unknown dataset" in capsys.readouterr().err
+
+
+def test_out_saves_the_run_and_does_not_overwrite(tmp_path, capsys):
+    out = tmp_path / "results.json"
+    command = ["leaderboard", "run", "--model", "logistic", "--draws", "10", "--json", "--out", str(out)]
+    assert main(command) == 0
+    saved = json.loads(out.read_text())
+    assert saved["rows"] == json.loads(capsys.readouterr().out)
+    assert saved["seed"] == 0 and saved["draws"] == 10
+    assert datetime.fromisoformat(saved["date"]).tzinfo is not None
+    assert saved["versions"]["scikit-learn"] == sklearn.__version__
+
+    out.write_text("keep me")
+    assert main(command) == 1
+    assert "--force" in capsys.readouterr().err
+    assert out.read_text() == "keep me"
+    assert main([*command, "--force"]) == 0
+    assert json.loads(out.read_text())["rows"] == saved["rows"]
+
+
+def test_out_in_a_missing_folder(tmp_path, capsys):
+    assert main(["leaderboard", "run", "--out", str(tmp_path / "missing" / "results.json")]) == 1
+    assert "does not exist" in capsys.readouterr().err

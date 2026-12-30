@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import numpy as np
 
+SEED = 0  # for the bootstrap range
+
 
 def approve_lowest_risk(pd_hat, approval_rate: float) -> np.ndarray:
     """Approve the lowest predicted risk until the approval rate is met. Ties keep file order."""
@@ -38,7 +40,7 @@ def auc(y, pd_hat) -> float:
     return float(roc_auc_score(y, pd_hat))
 
 
-def paired_interval(stat_a, stat_b, n: int, draws: int = 500, seed: int = 0) -> tuple[float, float]:
+def paired_interval(stat_a, stat_b, n: int, draws: int = 500, seed: int = SEED) -> tuple[float, float]:
     """95% bootstrap range for stat_a - stat_b, resampling the same applicants for both."""
     rng = np.random.default_rng(seed)
     diffs = []
