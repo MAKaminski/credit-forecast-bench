@@ -33,6 +33,13 @@ class FirstColumn(SklearnModel):
         return super().fit(X, y)
 
 
+class MonotoneBoosting(SklearnModel):
+    """Gradient boosting whose predicted risk only moves in the direction the dataset declares."""
+
+    def set_direction(self, direction):
+        self.estimator.set_params(monotonic_cst=direction)
+
+
 @model("one-score-cutoff")
 def one_score_cutoff():
     return FirstColumn(make_pipeline(StandardScaler(), LogisticRegression()))
@@ -46,6 +53,12 @@ def logistic():
 @model("gradient-boosting")
 def gradient_boosting():
     return SklearnModel(HistGradientBoostingClassifier(max_depth=3, learning_rate=0.05, random_state=0))
+
+
+@model("gradient-boosting-monotone")
+def gradient_boosting_monotone():
+    # Same settings as gradient-boosting, so the two rows show what the constraints change.
+    return MonotoneBoosting(HistGradientBoostingClassifier(max_depth=3, learning_rate=0.05, random_state=0))
 
 
 @model("random-forest")

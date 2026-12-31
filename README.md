@@ -25,6 +25,7 @@ Most credit benchmarks stop at AUC. A lender needs to know two other things: at 
 | Model | Bad rate | Value per 10,000 applicants | Gain over one-score cutoff (95% range) | AUC |
 |---|---|---|---|---|
 | random-forest | 3.40% | $3,428,683 | $148,338 (-$96,301 to $350,021) | 0.705 |
+| gradient-boosting-monotone | 3.55% | $3,397,351 | $117,006 (-$56,455 to $274,862) | 0.708 |
 | logistic | 3.70% | $3,320,240 | $39,895 (-$134,625 to $209,059) | 0.711 |
 | gradient-boosting | 3.84% | $3,299,188 | $18,843 (-$145,216 to $173,489) | 0.708 |
 | one-score-cutoff | 4.03% | $3,280,345 | baseline | 0.684 |

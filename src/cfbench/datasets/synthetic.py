@@ -45,4 +45,5 @@ def synthetic_installment(n: int = 20_000, seed: int = 7) -> Dataset:
         lgd=0.65,
         source="Simulated in this repo",
         license="Apache-2.0",
+        direction={"score": -1, "dti": 1, "utilization": 1, "inquiries": 1, "months_on_job": -1},
     )

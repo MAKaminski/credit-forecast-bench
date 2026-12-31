@@ -70,6 +70,7 @@ erDiagram
     float lgd
     string source
     string license
+    map direction
   }
   LOAN {
     int y
