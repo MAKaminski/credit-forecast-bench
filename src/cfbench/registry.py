@@ -1,7 +1,7 @@
 """One registry for datasets and one for models. Adding either is one decorated function."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
 import pandas as pd
@@ -17,6 +17,8 @@ class Dataset:
     period  integer time order; the benchmark trains on early periods and tests on late ones
     margin  dollars earned per dollar lent when a loan pays
     lgd     share of the amount lost when a loan goes bad
+    direction  expected effect of a feature on risk: 1 if a higher value means more risk, -1 if less.
+               Leave out features with no clear direction
     """
 
     name: str
@@ -28,6 +30,7 @@ class Dataset:
     lgd: float
     source: str
     license: str
+    direction: dict[str, int] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         n = len(self.X)
@@ -37,9 +40,15 @@ class Dataset:
             raise ValueError(f"{self.name}: y must be 0 or 1")
         if self.period.nunique() < 2:
             raise ValueError(f"{self.name}: at least two periods are needed for a time split")
+        if not set(self.direction) <= set(self.X.columns):
+            raise ValueError(f"{self.name}: direction names a feature that is not in X")
+        if not set(self.direction.values()) <= {-1, 1}:
+            raise ValueError(f"{self.name}: direction must be 1 or -1")
 
 
 class Model(Protocol):
+    """A model that also has `set_direction(direction)` gets the dataset's directions before `fit`."""
+
     def fit(self, X: pd.DataFrame, y: pd.Series) -> "Model": ...
 
     def predict_pd(self, X: pd.DataFrame): ...

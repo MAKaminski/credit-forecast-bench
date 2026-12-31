@@ -29,7 +29,10 @@ def run(dataset_name: str, model_names=None, approval_rate: float = 0.4, draws: 
 
     preds = {}
     for name in names:
-        fitted = MODELS[name]().fit(data.X[train], data.y[train])
+        candidate = MODELS[name]()
+        if hasattr(candidate, "set_direction"):
+            candidate.set_direction(data.direction)
+        fitted = candidate.fit(data.X[train], data.y[train])
         preds[name] = np.asarray(fitted.predict_pd(data.X[test]), dtype=float)
 
     def dollars(name):
